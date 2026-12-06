@@ -7,6 +7,7 @@ export function SettingsPage() {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchAdminSettings().then(setSettings).catch(console.error);
@@ -15,13 +16,23 @@ export function SettingsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings) return;
-    setSaving(true);
+    setError('');
     setSaved(false);
+
+    const digits = settings.whatsapp_number.replace(/[^\d]/g, '');
+    if (digits.length < 9 || digits.length > 15) {
+      setError('El número de WhatsApp debe tener entre 9 y 15 dígitos.');
+      return;
+    }
+
+    setSaving(true);
     try {
       const updated = await updateAdminSettings(settings);
       setSettings(updated);
       setSaved(true);
       window.setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar la configuración.');
     } finally {
       setSaving(false);
     }
@@ -43,6 +54,12 @@ export function SettingsPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl bg-white p-6 shadow-xs sm:p-8">
+        {error && (
+          <div className="rounded-2xl bg-[#B81D13]/10 px-4 py-3 text-sm font-bold text-[#B81D13]">
+            {error}
+          </div>
+        )}
+
         {saved && (
           <div className="flex items-center gap-2 rounded-2xl bg-emerald-100 px-4 py-3 text-sm font-bold text-emerald-800">
             <CheckCircle2 className="h-4 w-4" />
@@ -57,6 +74,8 @@ export function SettingsPage() {
             </label>
             <input
               required
+              minLength={2}
+              maxLength={40}
               type="text"
               value={settings.store_name}
               onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
@@ -70,6 +89,8 @@ export function SettingsPage() {
             </label>
             <input
               required
+              minLength={5}
+              maxLength={120}
               type="text"
               value={settings.store_tagline}
               onChange={(e) => setSettings({ ...settings, store_tagline: e.target.value })}
@@ -79,10 +100,11 @@ export function SettingsPage() {
 
           <div>
             <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-              Número WhatsApp (solo dígitos, con código país)
+              Número WhatsApp (9–15 dígitos con código país)
             </label>
             <input
               required
+              maxLength={18}
               type="text"
               value={settings.whatsapp_number}
               onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
@@ -96,6 +118,8 @@ export function SettingsPage() {
             </label>
             <input
               required
+              minLength={9}
+              maxLength={24}
               type="text"
               value={settings.whatsapp_display}
               onChange={(e) => setSettings({ ...settings, whatsapp_display: e.target.value })}
@@ -110,6 +134,8 @@ export function SettingsPage() {
           </label>
           <input
             required
+            minLength={5}
+            maxLength={200}
             type="text"
             value={settings.whatsapp_greeting}
             onChange={(e) => setSettings({ ...settings, whatsapp_greeting: e.target.value })}
@@ -123,6 +149,8 @@ export function SettingsPage() {
           </label>
           <input
             required
+            minLength={5}
+            maxLength={100}
             type="text"
             value={settings.promo_title}
             onChange={(e) => setSettings({ ...settings, promo_title: e.target.value })}
@@ -136,6 +164,8 @@ export function SettingsPage() {
           </label>
           <textarea
             required
+            minLength={10}
+            maxLength={350}
             rows={3}
             value={settings.promo_description}
             onChange={(e) => setSettings({ ...settings, promo_description: e.target.value })}

@@ -27,6 +27,7 @@ export function OrdersPage() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Order | null>(null);
   const [restoreStock, setRestoreStock] = useState(true);
+  const [statusError, setStatusError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const load = () => {
@@ -48,8 +49,13 @@ export function OrdersPage() {
   }, [statusFilter, search]);
 
   const handleChangeStatus = async (orderId: number, nextStatus: OrderStatus) => {
-    await updateOrderStatus(orderId, nextStatus, nextStatus === 'CANCELADO' && restoreStock);
-    load();
+    setStatusError('');
+    try {
+      await updateOrderStatus(orderId, nextStatus, nextStatus === 'CANCELADO' && restoreStock);
+      load();
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : 'No se pudo cambiar el estado.');
+    }
   };
 
   const customerWhatsappUrl = (order: Order) => {
@@ -76,6 +82,7 @@ export function OrdersPage() {
           <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
+            maxLength={80}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por código (#BD-...), cliente o teléfono..."
@@ -137,7 +144,8 @@ export function OrdersPage() {
                       <td className="px-4 py-3">
                         <p className="font-semibold">{order.customerName}</p>
                         <p className="text-xs text-neutral-500">
-                          {order.customerPhone || 'Sin teléfono'} · {order.shippingAddress || 'Sin dirección'}
+                          {order.customerPhone || 'Sin teléfono'} ·{' '}
+                          {order.shippingAddress || 'Sin dirección'}
                         </p>
                       </td>
                       <td className="px-4 py-3 text-xs text-neutral-600">
@@ -170,7 +178,10 @@ export function OrdersPage() {
                           )}
                           <button
                             type="button"
-                            onClick={() => setSelected(order)}
+                            onClick={() => {
+                              setStatusError('');
+                              setSelected(order);
+                            }}
                             className="rounded-lg bg-neutral-100 p-2 text-neutral-700 hover:bg-[#2E5339] hover:text-white"
                             title="Ver detalle"
                           >
@@ -255,17 +266,33 @@ export function OrdersPage() {
                 <label className="block text-xs font-bold uppercase text-neutral-600">
                   Actualizar estado del pedido
                 </label>
+
+                {statusError && (
+                  <p className="rounded-xl bg-[#B81D13]/10 px-3 py-2 text-xs font-semibold text-[#B81D13]">
+                    {statusError}
+                  </p>
+                )}
+
                 <select
+                  disabled={selected.status === 'CANCELADO'}
                   value={selected.status}
                   onChange={(e) => handleChangeStatus(selected.id, e.target.value as OrderStatus)}
-                  className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm font-bold outline-none"
+                  className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm font-bold outline-none disabled:opacity-60"
                 >
-                  {STATUSES.map((s) => (
+                  {STATUSES.filter(
+                    (s) => !(selected.status === 'ENTREGADO' && s === 'CANCELADO')
+                  ).map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
                   ))}
                 </select>
+
+                {selected.status === 'CANCELADO' && (
+                  <p className="text-xs font-medium text-neutral-500">
+                    Este pedido está cancelado y no admite nuevos cambios de estado.
+                  </p>
+                )}
 
                 <label className="flex items-center gap-2 text-xs font-medium text-neutral-600">
                   <input

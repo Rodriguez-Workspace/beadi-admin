@@ -49,8 +49,33 @@ export function CollectionsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    const cleanName = name.trim();
+    const orderNum = Number(sortOrder);
+    if (cleanName.length < 2 || cleanName.length > 60) {
+      setError('El nombre debe tener entre 2 y 60 caracteres.');
+      return;
+    }
+    if (!icon.trim() || icon.trim().length > 8) {
+      setError('El icono debe tener entre 1 y 8 caracteres.');
+      return;
+    }
+    if (description.trim().length > 240) {
+      setError('La descripción no puede superar los 240 caracteres.');
+      return;
+    }
+    if (!Number.isInteger(orderNum) || orderNum < 0 || orderNum > 999) {
+      setError('El orden debe ser un número entre 0 y 999.');
+      return;
+    }
+
     try {
-      const payload = { name, icon, description, sortOrder: Number(sortOrder) };
+      const payload = {
+        name: cleanName,
+        icon: icon.trim(),
+        description: description.trim(),
+        sortOrder: orderNum,
+      };
       if (editing) await updateAdminCollection(editing.id, payload);
       else await createAdminCollection(payload);
       setModalOpen(false);
@@ -150,7 +175,7 @@ export function CollectionsPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-4 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
@@ -158,6 +183,7 @@ export function CollectionsPage() {
                   </label>
                   <input
                     required
+                    maxLength={8}
                     type="text"
                     value={icon}
                     onChange={(e) => setIcon(e.target.value)}
@@ -170,6 +196,8 @@ export function CollectionsPage() {
                   </label>
                   <input
                     required
+                    minLength={2}
+                    maxLength={60}
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -184,6 +212,7 @@ export function CollectionsPage() {
                 </label>
                 <textarea
                   rows={2}
+                  maxLength={240}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm"
@@ -192,10 +221,12 @@ export function CollectionsPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                  Orden en portada
+                  Orden en portada (0–999)
                 </label>
                 <input
                   type="number"
+                  min="0"
+                  max="999"
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value)}
                   className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm"

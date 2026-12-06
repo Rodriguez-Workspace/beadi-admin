@@ -47,6 +47,28 @@ const EMPTY_FORM: ProductFormState = {
   isActive: true,
 };
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'image/svg+xml',
+]);
+
+function isValidImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/uploads/')) {
+    return !trimmed.includes('..') && /^\/uploads\/[a-zA-Z0-9/_\-.]+$/.test(trimmed);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -116,6 +138,16 @@ export function ProductsPage() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setError('Formato inválido. Solo se permiten imágenes PNG, JPG, WEBP o SVG.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('La imagen supera el límite máximo permitido de 5 MB.');
+      return;
+    }
+
     setUploading(true);
     setError('');
     try {
@@ -128,12 +160,60 @@ export function ProductsPage() {
     }
   };
 
+  const numericPrice = Number(form.price) || 0;
+  const numericDiscount = Number(form.discountPercent) || 0;
+  const computedFinalPrice = Number((numericPrice * (1 - numericDiscount / 100)).toFixed(2));
+
+  const validateForm = (): string | null => {
+    const name = form.name.trim();
+    const desc = form.description.trim();
+    const price = Number(form.price);
+    const discount = Number(form.discountPercent);
+    const stock = Number(form.stock);
+
+    if (name.length < 2 || name.length > 100) {
+      return 'El nombre debe tener entre 2 y 100 caracteres.';
+    }
+    if (desc.length < 10 || desc.length > 1000) {
+      return 'La descripción debe tener entre 10 y 1000 caracteres.';
+    }
+    if (!Number.isFinite(price) || price < 1 || price > 2000) {
+      return 'El precio base debe estar entre S/ 1.00 y S/ 2,000.00.';
+    }
+    if (!Number.isInteger(discount) || discount < 0 || discount > 80) {
+      return 'El descuento debe ser un entero entre 0% y 80%.';
+    }
+    if (Number((price * (1 - discount / 100)).toFixed(2)) < 1) {
+      return 'El precio final con descuento debe ser al menos S/ 1.00.';
+    }
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1000) {
+      return 'El stock debe ser un entero entre 0 y 1,000 unidades.';
+    }
+    if (!isValidImageUrl(form.imageUrl)) {
+      return 'Ingresa una URL de imagen válida (/uploads/... o https://...).';
+    }
+    if (form.dimensions.trim().length > 50) {
+      return 'Las dimensiones no pueden superar los 50 caracteres.';
+    }
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setSaving(true);
     setError('');
     const payload = {
       ...form,
+      name: form.name.trim(),
+      description: form.description.trim(),
+      imageUrl: form.imageUrl.trim(),
+      dimensions: form.dimensions.trim(),
       price: Number(form.price),
       discountPercent: Number(form.discountPercent),
       stock: Number(form.stock),
@@ -194,6 +274,7 @@ export function ProductsPage() {
           <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
+            maxLength={80}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar producto..."
@@ -355,13 +436,15 @@ export function ProductsPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+            <form noValidate onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
                   Nombre del producto *
                 </label>
                 <input
                   required
+                  minLength={2}
+                  maxLength={100}
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -371,10 +454,12 @@ export function ProductsPage() {
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                  Descripción *
+                  Descripción * (10–1000 caracteres)
                 </label>
                 <textarea
                   required
+                  minLength={10}
+                  maxLength={1000}
                   rows={2}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -384,28 +469,32 @@ export function ProductsPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                  Precio base (S/) *
+                  Precio base (S/ 1 – 2000) *
                 </label>
                 <input
                   required
                   type="number"
                   step="0.10"
-                  min="0.50"
+                  min="1"
+                  max="2000"
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
                   className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm outline-none"
                 />
+                <p className="mt-1 text-xs font-semibold text-[#2E5339]">
+                  Precio final en tienda: {formatPEN(Math.max(0, computedFinalPrice))}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                    % Descuento
+                    % Descuento (0–80)
                   </label>
                   <input
                     type="number"
                     min="0"
-                    max="90"
+                    max="80"
                     value={form.discountPercent}
                     onChange={(e) => setForm({ ...form, discountPercent: e.target.value })}
                     className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm outline-none"
@@ -413,12 +502,13 @@ export function ProductsPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-                    Stock *
+                    Stock (0–1000) *
                   </label>
                   <input
                     required
                     type="number"
                     min="0"
+                    max="1000"
                     value={form.stock}
                     onChange={(e) => setForm({ ...form, stock: e.target.value })}
                     className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-3.5 py-2.5 text-sm outline-none"
@@ -505,6 +595,7 @@ export function ProductsPage() {
                 </label>
                 <input
                   type="text"
+                  maxLength={50}
                   value={form.dimensions}
                   onChange={(e) => setForm({ ...form, dimensions: e.target.value })}
                   placeholder="Ej. 9 cm × 9 cm"
@@ -514,7 +605,7 @@ export function ProductsPage() {
 
               <div className="sm:col-span-2 rounded-2xl border border-dashed border-neutral-300 bg-[#F4F1EC]/70 p-4">
                 <label className="mb-2 block text-xs font-bold uppercase text-neutral-600">
-                  Imagen del producto *
+                  Imagen del producto * (máx. 5 MB)
                 </label>
                 <div className="flex flex-wrap items-center gap-4">
                   <img
@@ -528,7 +619,7 @@ export function ProductsPage() {
                       {uploading ? 'Subiendo...' : 'Subir imagen desde tu PC'}
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
                         onChange={handleFileUpload}
                         className="hidden"
                       />
@@ -536,6 +627,7 @@ export function ProductsPage() {
                     <input
                       required
                       type="text"
+                      maxLength={350}
                       value={form.imageUrl}
                       onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                       placeholder="/uploads/..."
