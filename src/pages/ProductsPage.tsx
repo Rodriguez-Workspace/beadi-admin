@@ -1,5 +1,6 @@
 import { Edit2, Eye, EyeOff, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ConfirmModal } from '../components/ConfirmModal';
 import {
   createAdminProduct,
   deleteAdminProduct,
@@ -82,6 +83,10 @@ export function ProductsPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -240,10 +245,27 @@ export function ProductsPage() {
     await loadData();
   };
 
-  const handleDelete = async (p: Product) => {
-    if (!window.confirm(`¿Eliminar "${p.name}" del catálogo?`)) return;
-    await deleteAdminProduct(p.id);
-    await loadData();
+  const handleDelete = (p: Product) => {
+    setDeleteError('');
+    setDeleteTarget(p);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteAdminProduct(deleteTarget.id);
+      const removedName = deleteTarget.name;
+      setDeleteTarget(null);
+      await loadData();
+      setToast(`"${removedName}" eliminado del catálogo`);
+      window.setTimeout(() => setToast(null), 2600);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'No se pudo eliminar el producto.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -764,6 +786,25 @@ export function ProductsPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Eliminar producto"
+        description={`¿Seguro que deseas eliminar "${deleteTarget?.name || ''}" del catálogo? Esta acción no se puede deshacer.`}
+        confirmLabel="Sí, eliminar"
+        loading={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={() => {
+          setDeleteTarget(null);
+          setDeleteError('');
+        }}
+      />
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-full bg-[#1F3B28] px-5 py-3 text-sm font-semibold text-white shadow-xl">
+          {toast}
         </div>
       )}
     </div>

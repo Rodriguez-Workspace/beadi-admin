@@ -1,5 +1,6 @@
 import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ConfirmModal } from '../components/ConfirmModal';
 import {
   createAdminCollection,
   deleteAdminCollection,
@@ -17,6 +18,10 @@ export function CollectionsPage() {
   const [description, setDescription] = useState('');
   const [sortOrder, setSortOrder] = useState('1');
   const [error, setError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Collection | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
 
   const load = () => {
     fetchAdminCollections().then(setCollections).catch(console.error);
@@ -85,13 +90,26 @@ export function CollectionsPage() {
     }
   };
 
-  const handleDelete = async (c: Collection) => {
-    if (!window.confirm(`¿Eliminar colección "${c.name}"?`)) return;
+  const handleDelete = (c: Collection) => {
+    setDeleteError('');
+    setDeleteTarget(c);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
     try {
-      await deleteAdminCollection(c.id);
+      await deleteAdminCollection(deleteTarget.id);
+      const removedName = deleteTarget.name;
+      setDeleteTarget(null);
       load();
+      setToast(`Colección "${removedName}" eliminada`);
+      window.setTimeout(() => setToast(null), 2600);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'No se pudo eliminar.');
+      setDeleteError(err instanceof Error ? err.message : 'No se pudo eliminar la colección.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -250,6 +268,25 @@ export function CollectionsPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Eliminar colección"
+        description={`¿Seguro que deseas eliminar la colección "${deleteTarget?.name || ''}"? Solo se puede eliminar si no tiene productos asociados.`}
+        confirmLabel="Sí, eliminar"
+        loading={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={() => {
+          setDeleteTarget(null);
+          setDeleteError('');
+        }}
+      />
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-full bg-[#1F3B28] px-5 py-3 text-sm font-semibold text-white shadow-xl">
+          {toast}
         </div>
       )}
     </div>
