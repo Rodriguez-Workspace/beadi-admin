@@ -49,53 +49,53 @@ export function DashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl bg-white p-5 shadow-xs border border-neutral-200/70">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl bg-white p-4 shadow-xs border border-neutral-200/70 sm:p-5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-bold uppercase">Ingresos Totales</span>
-            <Coins className="h-5 w-5 text-[#B81D13]" />
+            <span className="text-[11px] font-bold uppercase sm:text-xs">Ingresos Totales</span>
+            <Coins className="h-4 w-4 shrink-0 text-[#B81D13] sm:h-5 sm:w-5" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#B81D13]">
+          <p className="mt-2 text-xl font-extrabold text-[#B81D13] sm:text-2xl">
             {formatPEN(data.kpis.totalRevenue)}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-[11px] text-neutral-500 sm:text-xs">
             {data.kpis.totalOrders} pedidos registrados
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs border border-neutral-200/70">
+        <div className="rounded-2xl bg-white p-4 shadow-xs border border-neutral-200/70 sm:p-5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-bold uppercase">Pedidos por Atender</span>
-            <Clock className="h-5 w-5 text-amber-600" />
+            <span className="text-[11px] font-bold uppercase sm:text-xs">Por Atender</span>
+            <Clock className="h-4 w-4 shrink-0 text-amber-600 sm:h-5 sm:w-5" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E2421]">
+          <p className="mt-2 text-xl font-extrabold text-[#1E2421] sm:text-2xl">
             {data.kpis.pendingOrders}
           </p>
-          <Link to="/pedidos" className="mt-1 inline-block text-xs font-bold text-[#2E5339] hover:underline">
+          <Link to="/pedidos" className="mt-1 inline-block text-[11px] font-bold text-[#2E5339] hover:underline sm:text-xs">
             Gestionar pedidos →
           </Link>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs border border-neutral-200/70">
+        <div className="rounded-2xl bg-white p-4 shadow-xs border border-neutral-200/70 sm:p-5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-bold uppercase">Pedidos Entregados</span>
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+            <span className="text-[11px] font-bold uppercase sm:text-xs">Entregados</span>
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 sm:h-5 sm:w-5" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E2421]">
+          <p className="mt-2 text-xl font-extrabold text-[#1E2421] sm:text-2xl">
             {data.kpis.completedOrders}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">Completados con éxito</p>
+          <p className="mt-1 text-[11px] text-neutral-500 sm:text-xs">Completados con éxito</p>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs border border-neutral-200/70">
+        <div className="rounded-2xl bg-white p-4 shadow-xs border border-neutral-200/70 sm:p-5">
           <div className="flex items-center justify-between text-neutral-500">
-            <span className="text-xs font-bold uppercase">Catálogo Activo</span>
-            <Package className="h-5 w-5 text-[#2E5339]" />
+            <span className="text-[11px] font-bold uppercase sm:text-xs">Catálogo Activo</span>
+            <Package className="h-4 w-4 shrink-0 text-[#2E5339] sm:h-5 sm:w-5" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-[#1E2421]">
+          <p className="mt-2 text-xl font-extrabold text-[#1E2421] sm:text-2xl">
             {data.kpis.activeProducts} / {data.kpis.totalProducts}
           </p>
-          <p className="mt-1 text-xs text-amber-700 font-semibold">
+          <p className="mt-1 text-[11px] text-amber-700 font-semibold sm:text-xs">
             {data.kpis.lowStockCount} con stock bajo (≤10)
           </p>
         </div>
@@ -103,7 +103,7 @@ export function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Últimos Pedidos */}
-        <div className="rounded-2xl bg-white p-6 shadow-xs lg:col-span-2">
+        <div className="rounded-2xl bg-white p-4 shadow-xs sm:p-6 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-[#2E5339]">
               Últimos Pedidos por WhatsApp
@@ -113,7 +113,33 @@ export function DashboardPage() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile cards */}
+          <div className="space-y-3 sm:hidden">
+            {data.recentOrders.map((order) => (
+              <div
+                key={order.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-100 bg-[#F4F1EC]/50 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#1E2421]">{order.orderNumber}</p>
+                  <p className="truncate text-sm font-semibold">{order.customerName}</p>
+                  <span
+                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      STATUS_BADGE[order.status]
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+                <span className="shrink-0 text-sm font-extrabold text-[#B81D13]">
+                  {formatPEN(order.total)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-neutral-200 text-xs uppercase text-neutral-500">

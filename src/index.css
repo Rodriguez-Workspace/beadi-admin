@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @layer base {
-  html {
+  html,
+  body {
+    overflow-x: clip;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 

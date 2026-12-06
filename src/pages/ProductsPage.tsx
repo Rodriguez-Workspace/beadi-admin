@@ -296,8 +296,87 @@ export function ProductsPage() {
         </select>
       </div>
 
-      {/* Tabla */}
-      <div className="overflow-hidden rounded-2xl bg-white shadow-xs">
+      {/* Lista móvil en tarjetas */}
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <div className="rounded-2xl bg-white p-6 text-center text-sm text-neutral-500">
+            Cargando productos...
+          </div>
+        ) : products.length === 0 ? (
+          <div className="rounded-2xl bg-white p-6 text-center text-sm text-neutral-500">
+            No se encontraron productos.
+          </div>
+        ) : (
+          products.map((p) => (
+            <div key={p.id} className="rounded-2xl bg-white p-4 shadow-xs space-y-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={resolveAssetUrl(p.imageUrl)}
+                  alt={p.name}
+                  className="h-14 w-14 shrink-0 rounded-xl object-cover bg-[#B81D13]"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-[#1E2421]">{p.name}</p>
+                  <p className="text-xs text-neutral-500">
+                    {p.collectionName} · {p.beadSize}
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-sm font-extrabold text-[#B81D13]">
+                      {formatPEN(p.finalPrice)}
+                    </span>
+                    {p.discountPercent > 0 && (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        -{p.discountPercent}%
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        p.stock <= 10 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-700'
+                      }`}
+                    >
+                      Stock: {p.stock}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-neutral-100 pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleToggle(p.id)}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
+                    p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'
+                  }`}
+                >
+                  {p.isActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  {p.isActive ? 'Activo' : 'Oculto'}
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(p)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-neutral-100 px-3 py-1.5 text-xs font-bold text-neutral-700"
+                  >
+                    <Edit2 className="h-3.5 w-3.5" /> Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(p)}
+                    className="rounded-lg bg-neutral-100 p-1.5 text-neutral-700 hover:bg-[#B81D13] hover:text-white"
+                    aria-label="Eliminar"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Tabla desktop */}
+      <div className="hidden overflow-hidden rounded-2xl bg-white shadow-xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#1F3B28]/5 text-xs uppercase text-neutral-600">
@@ -415,8 +494,8 @@ export function ProductsPage() {
 
       {/* Modal Crear / Editar */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-4">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl sm:rounded-[28px] sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold text-[#B81D13]">
                 {editingId ? 'Editar Producto' : 'Nuevo Producto Hama Beads'}

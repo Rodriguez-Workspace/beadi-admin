@@ -176,7 +176,7 @@ export function SettingsPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-[#2E5339] px-7 py-3 text-sm font-bold text-white shadow hover:bg-[#1F3B28]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2E5339] px-7 py-3 text-sm font-bold text-white shadow hover:bg-[#1F3B28] sm:w-auto"
         >
           <Save className="h-4 w-4" />
           {saving ? 'Guardando...' : 'Guardar Configuración'}

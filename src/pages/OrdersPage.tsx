@@ -104,7 +104,78 @@ export function OrdersPage() {
         </select>
       </div>
 
-      <div className="overflow-hidden rounded-2xl bg-white shadow-xs">
+      {/* Lista móvil en tarjetas */}
+      <div className="space-y-3 md:hidden">
+        {loading ? (
+          <div className="rounded-2xl bg-white p-6 text-center text-sm text-neutral-500">
+            Cargando pedidos...
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="rounded-2xl bg-white p-6 text-center text-sm text-neutral-500">
+            No hay pedidos registrados con ese filtro.
+          </div>
+        ) : (
+          orders.map((order) => {
+            const waLink = customerWhatsappUrl(order);
+            return (
+              <div key={order.id} className="rounded-2xl bg-white p-4 shadow-xs space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#1E2421]">{order.orderNumber}</p>
+                    <p className="truncate text-sm font-bold">{order.customerName}</p>
+                    <p className="truncate text-xs text-neutral-500">
+                      {order.customerPhone || 'Sin teléfono'} · {order.shippingAddress || 'Sin dirección'}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      STATUS_BADGE[order.status]
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+
+                <p className="line-clamp-2 text-xs text-neutral-600">
+                  {order.items.map((i) => `${i.quantity}× ${i.productName}`).join(', ')}
+                </p>
+
+                <div className="flex items-center justify-between border-t border-neutral-100 pt-2.5">
+                  <span className="text-base font-extrabold text-[#B81D13]">
+                    {formatPEN(order.total)}
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    {waLink && (
+                      <a
+                        href={waLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#25D366]/15 px-3 py-1.5 text-xs font-bold text-[#128C7E]"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusError('');
+                        setSelected(order);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#2E5339] px-3 py-1.5 text-xs font-bold text-white"
+                    >
+                      <Eye className="h-3.5 w-3.5" /> Detalle
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tabla desktop */}
+      <div className="hidden overflow-hidden rounded-2xl bg-white shadow-xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#1F3B28]/5 text-xs uppercase text-neutral-600">
@@ -200,8 +271,8 @@ export function OrdersPage() {
 
       {/* Modal Detalle de Pedido */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-4">
+          <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-4 shadow-2xl sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[#B81D13]">

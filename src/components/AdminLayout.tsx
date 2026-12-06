@@ -94,19 +94,20 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F4F1EC]">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#F4F1EC]">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 md:block">{sidebarContent}</aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="w-64">{sidebarContent}</div>
+        <div className="fixed inset-0 z-50 flex h-[100dvh] md:hidden">
+          <div className="h-[100dvh] w-64 shrink-0">{sidebarContent}</div>
           <div className="flex-1 bg-black/50" onClick={() => setMobileOpen(false)}>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="m-4 rounded-full bg-white p-2 text-[#1E2421]"
+              className="m-4 rounded-full bg-white p-2 text-[#1E2421] shadow"
+              aria-label="Cerrar menú"
             >
               <X className="h-5 w-5" />
             </button>
@@ -115,8 +116,8 @@ export function AdminLayout() {
       )}
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 md:hidden">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 shadow-xs md:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
