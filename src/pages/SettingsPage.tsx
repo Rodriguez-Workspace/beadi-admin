@@ -143,36 +143,6 @@ export function SettingsPage() {
           />
         </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-            Título bloque de ofertas navideñas
-          </label>
-          <input
-            required
-            minLength={5}
-            maxLength={100}
-            type="text"
-            value={settings.promo_title}
-            onChange={(e) => setSettings({ ...settings, promo_title: e.target.value })}
-            className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-4 py-2.5 text-sm"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
-            Descripción bloque de ofertas navideñas
-          </label>
-          <textarea
-            required
-            minLength={10}
-            maxLength={350}
-            rows={3}
-            value={settings.promo_description}
-            onChange={(e) => setSettings({ ...settings, promo_description: e.target.value })}
-            className="w-full rounded-xl border border-neutral-200 bg-[#F4F1EC] px-4 py-2.5 text-sm"
-          />
-        </div>
-
         <button
           type="submit"
           disabled={saving}
