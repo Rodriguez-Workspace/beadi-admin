@@ -6,8 +6,8 @@ import { useAuth } from '../context/AuthContext';
 export function LoginPage() {
   const { admin, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@beadi.pe');
-  const [password, setPassword] = useState('beadi2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -50,7 +50,7 @@ export function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-bold uppercase text-neutral-600">
               Correo de administrador
@@ -58,6 +58,8 @@ export function LoginPage() {
             <input
               required
               type="email"
+              autoComplete="off"
+              placeholder="Ingresa tu correo"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
@@ -71,6 +73,8 @@ export function LoginPage() {
             <input
               required
               type="password"
+              autoComplete="new-password"
+              placeholder="Ingresa tu contraseña"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-2xl border border-neutral-200 bg-[#F4F1EC] px-4 py-3 text-sm outline-none focus:border-[#B81D13]"
