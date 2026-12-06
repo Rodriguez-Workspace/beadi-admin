@@ -37,7 +37,7 @@ const EMPTY_FORM: ProductFormState = {
   price: '18.00',
   discountPercent: '0',
   stock: '15',
-  imageUrl: '/uploads/seed/corona-navidena.jpg',
+  imageUrl: '',
   collectionId: '1',
   beadSize: 'MIDI',
   productType: 'FIGURE',
