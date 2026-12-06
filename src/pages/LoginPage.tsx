@@ -87,9 +87,6 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 rounded-2xl bg-[#F4F1EC] p-3 text-center text-xs text-neutral-600">
-          Acceso inicial: <strong>admin@beadi.pe</strong> / <strong>beadi2026</strong>
-        </div>
       </div>
     </div>
   );
