@@ -7,7 +7,6 @@ import {
   Package,
   Settings,
   ShoppingCart,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -30,13 +29,14 @@ export function AdminLayout() {
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#1F3B28] text-white">
       <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow">
-          <Sparkles className="h-5 w-5" />
-        </span>
+        <Link to="/" className="flex items-center justify-center rounded-xl bg-white px-2.5 py-1.5 shadow">
+          <img
+            src="/beadi-logo.png"
+            alt="beadi"
+            className="h-12 w-auto object-contain"
+          />
+        </Link>
         <div>
-          <Link to="/" className="font-display text-2xl font-bold tracking-wider lowercase">
-            beadi
-          </Link>
           <span className="block text-[11px] font-semibold uppercase tracking-widest text-[#FDE6CE]">
             Admin Panel
           </span>
@@ -125,7 +125,10 @@ export function AdminLayout() {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display text-xl font-bold text-[#B81D13]">beadi Admin</span>
+          <div className="flex items-center gap-2">
+            <img src="/beadi-icon.png" alt="beadi" className="h-7 w-7 object-contain" />
+            <span className="font-display text-xl font-bold text-[#1E2421]">beadi Admin</span>
+          </div>
           <a href={STORE_URL} target="_blank" rel="noreferrer" className="text-xs font-bold text-[#2E5339]">
             Tienda
           </a>

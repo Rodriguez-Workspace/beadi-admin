@@ -1,4 +1,4 @@
-import { Lock, Sparkles } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -33,13 +33,15 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#B81D13] via-[#9E160D] to-[#1F3B28] p-4">
       <div className="w-full max-w-md rounded-[32px] bg-white p-8 shadow-2xl">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F4A968] text-[#8E170D] shadow-md">
-            <Sparkles className="h-7 w-7" />
+          <img
+            src="/beadi-logo.png"
+            alt="beadi"
+            className="h-24 w-auto object-contain"
+          />
+          <span className="mt-2 inline-block rounded-full bg-[#F4F1EC] px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#2E5339]">
+            Panel de Administración
           </span>
-          <h1 className="mt-3 font-display text-3xl font-bold text-[#B81D13]">
-            beadi Admin
-          </h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-neutral-500">
             Administra catálogo de Hama Beads y pedidos de WhatsApp
           </p>
         </div>
